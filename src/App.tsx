@@ -436,6 +436,7 @@ export function App() {
 
       <WishModal
         day={activeDay}
+        recipientName={calendar.name}
         senderName={calendar.senderName}
         isHung={activeDay ? hungDays.includes(activeDay.day) : false}
         onClose={() => {

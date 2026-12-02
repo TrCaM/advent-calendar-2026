@@ -1,6 +1,6 @@
 import { Howl, Howler } from 'howler';
 
-type SfxName = 'door-open' | 'chime' | 'hang-sparkle' | 'locked' | 'click';
+type SfxName = 'door-open' | 'chime' | 'hang-sparkle' | 'locked' | 'click' | 'paper-unfold';
 
 const base = import.meta.env.BASE_URL;
 
@@ -15,6 +15,7 @@ function ensureSounds(): Record<SfxName, Howl> {
       'hang-sparkle': new Howl({ src: [`${base}assets/sfx/hang-sparkle.ogg`], volume: 0.65 }),
       locked: new Howl({ src: [`${base}assets/sfx/locked.ogg`], volume: 0.5 }),
       click: new Howl({ src: [`${base}assets/sfx/click.ogg`], volume: 0.45 }),
+      'paper-unfold': new Howl({ src: [`${base}assets/sfx/paper-unfold.ogg`], volume: 0.55 }),
     };
   }
   return sounds;
