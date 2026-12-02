@@ -13,19 +13,21 @@ function base64UrlToUint8Array(b64url: string): Uint8Array {
 export interface UrlParams {
   publicId: string | null;
   key: string | null;
+  creatorPayload: string | null;
   preview: boolean;
 }
 
 export function readUrlParams(): UrlParams {
   const search = new URLSearchParams(window.location.search);
   const publicId = search.get('for');
-  const preview = search.get('preview') === '1';
 
   const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
   const hashParams = new URLSearchParams(hash);
   const key = hashParams.get('k');
+  const creatorPayload = hashParams.get('c');
+  const preview = search.get('preview') === '1' || hashParams.get('preview') === '1';
 
-  return { publicId, key, preview };
+  return { publicId, key, creatorPayload, preview };
 }
 
 export async function fetchAndDecryptCalendar(publicId: string, keyB64Url: string): Promise<CalendarData> {

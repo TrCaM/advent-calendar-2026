@@ -13,6 +13,41 @@ const linksPath = path.join(privateDir, 'links.txt');
 
 const BASE_URL = 'https://trcam.github.io/advent-calendar-2026/';
 
+const MIME_MAP = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+};
+
+function inlineLocalImage(imgPath, jsonFilePath) {
+  if (!imgPath || typeof imgPath !== 'string') return undefined;
+  const trimmed = imgPath.trim();
+  if (!trimmed) return undefined;
+  if (/^(https?:|data:)/i.test(trimmed)) return trimmed;
+
+  const jsonDir = path.dirname(jsonFilePath);
+  const candidates = [
+    path.resolve(jsonDir, trimmed),
+    path.resolve(privateDir, trimmed),
+  ];
+
+  for (const candidate of candidates) {
+    // Prevent escaping outside rootDir
+    if (!candidate.startsWith(rootDir + path.sep)) continue;
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      const ext = path.extname(candidate).toLowerCase();
+      const mime = MIME_MAP[ext] || 'application/octet-stream';
+      const b64 = fs.readFileSync(candidate).toString('base64');
+      return `data:${mime};base64,${b64}`;
+    }
+  }
+
+  throw new Error(`Image file not found for "${trimmed}" (referenced in ${jsonFilePath})`);
+}
+
 fs.mkdirSync(privateDir, { recursive: true });
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -35,8 +70,20 @@ const linkLines = [];
 
 for (const { name, filePath } of inputs) {
   const rawJson = fs.readFileSync(filePath, 'utf8');
-  // Validate JSON
-  JSON.parse(rawJson);
+  const parsed = JSON.parse(rawJson);
+
+  if (Array.isArray(parsed.days)) {
+    parsed.days = parsed.days.map((day) => {
+      if (day && typeof day.image === 'string' && day.image.trim()) {
+        const dataUri = inlineLocalImage(day.image, filePath);
+        const { image: _unused, ...rest } = day;
+        return { ...rest, imageUrl: dataUri };
+      }
+      return day;
+    });
+  }
+
+  const normalizedJson = JSON.stringify(parsed);
 
   if (!keys[name]) {
     const publicId = name === 'demo-xmas' ? 'demo-xmas' : crypto.randomBytes(4).toString('hex');
@@ -48,7 +95,7 @@ for (const { name, filePath } of inputs) {
   const keyBuf = Buffer.from(key, 'base64url');
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', keyBuf, iv);
-  const encrypted = Buffer.concat([cipher.update(rawJson, 'utf8'), cipher.final()]);
+  const encrypted = Buffer.concat([cipher.update(normalizedJson, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
   const payload = Buffer.concat([encrypted, authTag]);
 

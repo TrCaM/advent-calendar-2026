@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" shape-rendering="crispEdges">
+  <rect width="320" height="220" fill="#1b2845"/>
+  <rect x="0" y="164" width="320" height="56" fill="#2b4162"/>
+  <rect x="0" y="172" width="320" height="48" fill="#e8f1f5"/>
+  <!-- Stars -->
+  <rect x="34" y="26" width="6" height="6" fill="#ffe58f"/>
+  <rect x="88" y="42" width="4" height="4" fill="#fff6d6"/>
+  <rect x="242" y="24" width="6" height="6" fill="#ffe58f"/>
+  <rect x="282" y="54" width="4" height="4" fill="#fff6d6"/>
+  <!-- Cozy cabin -->
+  <rect x="176" y="106" width="96" height="68" fill="#7d4b27"/>
+  <rect x="184" y="114" width="80" height="56" fill="#9a5e34"/>
+  <!-- Roof with snow -->
+  <polygon points="164,110 224,66 284,110" fill="#4a2b16"/>
+  <polygon points="168,106 224,64 280,106 272,110 224,74 176,110" fill="#f5f9fc"/>
+  <!-- Chimney & smoke -->
+  <rect x="244" y="70" width="16" height="26" fill="#8b3a3a"/>
+  <rect x="248" y="54" width="10" height="8" fill="#cbd5e1" opacity="0.8"/>
+  <rect x="254" y="42" width="12" height="8" fill="#cbd5e1" opacity="0.6"/>
+  <!-- Warm glowing window & door -->
+  <rect x="194" y="128" width="24" height="22" fill="#4a2b16"/>
+  <rect x="198" y="132" width="16" height="14" fill="#ffd166"/>
+  <rect x="205" y="132" width="2" height="14" fill="#4a2b16"/>
+  <rect x="198" y="138" width="16" height="2" fill="#4a2b16"/>
+  <rect x="234" y="132" width="20" height="38" fill="#4a2b16"/>
+  <rect x="238" y="136" width="12" height="34" fill="#5c361b"/>
+  <rect x="246" y="152" width="3" height="3" fill="#ffd166"/>
+  <!-- Hot cocoa mug in foreground -->
+  <rect x="58" y="128" width="46" height="42" fill="#b83b3b"/>
+  <rect x="104" y="136" width="12" height="22" fill="#b83b3b"/>
+  <rect x="104" y="142" width="6" height="10" fill="#1b2845"/>
+  <rect x="64" y="126" width="34" height="6" fill="#5c361b"/>
+  <rect x="70" y="122" width="8" height="6" fill="#fff8eb"/>
+  <rect x="82" y="120" width="8" height="8" fill="#fff8eb"/>
+  <!-- Steam -->
+  <rect x="72" y="106" width="4" height="10" fill="#e2e8f0" opacity="0.85"/>
+  <rect x="84" y="100" width="4" height="14" fill="#e2e8f0" opacity="0.85"/>
+  <!-- Snowflakes -->
+  <rect x="52" y="64" width="4" height="4" fill="#ffffff"/>
+  <rect x="130" y="54" width="4" height="4" fill="#ffffff"/>
+  <rect x="148" y="92" width="4" height="4" fill="#ffffff"/>
+  <rect x="294" y="114" width="4" height="4" fill="#ffffff"/>
+</svg>

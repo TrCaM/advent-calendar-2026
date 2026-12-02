@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" shape-rendering="crispEdges">
+  <rect width="320" height="220" fill="#131c33"/>
+  <rect x="0" y="170" width="320" height="50" fill="#263859"/>
+  <rect x="0" y="176" width="320" height="44" fill="#eef6fb"/>
+  <!-- Golden Moon & Stars -->
+  <rect x="248" y="28" width="28" height="28" fill="#ffe58f"/>
+  <rect x="256" y="24" width="12" height="4" fill="#ffe58f"/>
+  <rect x="256" y="56" width="12" height="4" fill="#ffe58f"/>
+  <rect x="46" y="34" width="6" height="6" fill="#fff3b0"/>
+  <rect x="116" y="24" width="4" height="4" fill="#ffffff"/>
+  <rect x="184" y="44" width="6" height="6" fill="#fff3b0"/>
+  <!-- Glowing Pine Tree -->
+  <polygon points="160,36 122,90 198,90" fill="#2f6f44"/>
+  <polygon points="160,64 106,126 214,126" fill="#27603a"/>
+  <polygon points="160,96 92,166 228,166" fill="#1f5130"/>
+  <rect x="148" y="166" width="24" height="20" fill="#5c361b"/>
+  <!-- Topper Star -->
+  <rect x="154" y="24" width="12" height="12" fill="#ffd700"/>
+  <rect x="158" y="18" width="4" height="24" fill="#fff6cc"/>
+  <rect x="148" y="28" width="24" height="4" fill="#fff6cc"/>
+  <!-- Tree Lights -->
+  <rect x="146" y="76" width="6" height="6" fill="#ff6b6b"/>
+  <rect x="170" y="80" width="6" height="6" fill="#ffd166"/>
+  <rect x="130" y="112" width="6" height="6" fill="#ffd166"/>
+  <rect x="162" y="116" width="6" height="6" fill="#4ecdc4"/>
+  <rect x="184" y="112" width="6" height="6" fill="#ff6b6b"/>
+  <rect x="116" y="148" width="6" height="6" fill="#4ecdc4"/>
+  <rect x="148" y="152" width="6" height="6" fill="#ffd166"/>
+  <rect x="176" y="146" width="6" height="6" fill="#ff6b6b"/>
+  <rect x="200" y="154" width="6" height="6" fill="#ffd166"/>
+  <!-- Gift Boxes -->
+  <rect x="102" y="164" width="28" height="22" fill="#d64545"/>
+  <rect x="114" y="164" width="4" height="22" fill="#ffd166"/>
+  <rect x="102" y="172" width="28" height="4" fill="#ffd166"/>
+  <rect x="192" y="160" width="32" height="26" fill="#3a86ff"/>
+  <rect x="206" y="160" width="4" height="26" fill="#ffe58f"/>
+  <rect x="192" y="170" width="32" height="4" fill="#ffe58f"/>
+</svg>

@@ -3,6 +3,8 @@ export interface WishDay {
   title: string;
   wish: string;
   charmId: number;
+  imageUrl?: string;
+  imageCaption?: string;
 }
 
 export interface CalendarData {

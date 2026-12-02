@@ -1,0 +1,158 @@
+import type { CalendarData } from '../types';
+
+export const DEMO_CALENDAR: CalendarData = {
+  name: 'Bạn Thân',
+  senderName: 'Tiu',
+  greeting:
+    'Mỗi ngày tháng 12 là một món quà nhỏ gửi riêng cho cậu. Mở từng ô, đọc lời chúc và treo charm lên cây thông cùng tớ nha!',
+  days: [
+    {
+      day: 1,
+      title: 'Khởi đầu tháng 12 ấm áp',
+      wish: 'Chúc mừng Giáng sinh ấm áp! Mong ngày đầu tiên của tháng 12 mang đến cho cậu thật nhiều niềm vui và một tách cacao nóng thật ngon.',
+      charmId: 1,
+      imageUrl: `${import.meta.env.BASE_URL}assets/demo-photo-1.svg`,
+      imageCaption: 'Tách cacao nóng giữa đêm tuyết rơi ☕❄️',
+    },
+    {
+      day: 2,
+      title: 'Một chút bình yên',
+      wish: 'Hôm nay nếu có bận rộn quá thì nhớ hít thở sâu, nghe một bản nhạc Giáng sinh và mỉm cười thật tươi nhé!',
+      charmId: 2,
+    },
+    {
+      day: 3,
+      title: 'Ngôi sao nhỏ',
+      wish: 'Cậu luôn là một ngôi sao nhỏ tỏa sáng theo cách rất riêng. Đừng quên tự hào về bản thân mình nha!',
+      charmId: 3,
+    },
+    {
+      day: 4,
+      title: 'Chiếc bánh quy gừng',
+      wish: 'Gửi cậu một chiếc bánh quy gừng ngọt ngào qua màn hình. Chúc mọi dự định của cậu trong tuần này đều trôi chảy!',
+      charmId: 4,
+    },
+    {
+      day: 5,
+      title: 'Năng lượng tích cực',
+      wish: 'Mong rằng hôm nay sẽ có một điều bất ngờ nho nhỏ khiến cậu vui suốt cả ngày.',
+      charmId: 5,
+    },
+    {
+      day: 6,
+      title: 'Đôi tất ấm áp',
+      wish: 'Trời lạnh rồi, nhớ giữ ấm tay chân và đừng thức khuya quá nha. Sức khỏe của cậu là quan trọng nhất đấy!',
+      charmId: 6,
+    },
+    {
+      day: 7,
+      title: 'Cuối tuần thư giãn',
+      wish: 'Chúc cậu một ngày thật nhẹ nhàng, được ăn món mình thích và làm điều mình yêu.',
+      charmId: 7,
+    },
+    {
+      day: 8,
+      title: 'Ánh đèn lấp lánh',
+      wish: 'Mỗi chiếc charm cậu treo lên cây là một kỷ niệm đẹp của tụi mình. Cảm ơn cậu vì đã luôn ở bên!',
+      charmId: 8,
+    },
+    {
+      day: 9,
+      title: 'Điều ước mùa đông',
+      wish: 'Nếu hôm nay cậu có một điều ước nhỏ, tớ chúc điều ước đó sẽ sớm thành hiện thực!',
+      charmId: 9,
+    },
+    {
+      day: 10,
+      title: 'Một cái ôm từ xa',
+      wish: 'Gửi cậu một cái ôm thật chặt từ xa! Dù bận rộn đến đâu thì tụi mình vẫn luôn cổ vũ nhau nhé.',
+      charmId: 10,
+    },
+    {
+      day: 11,
+      title: 'Hương quế dịu dàng',
+      wish: 'Chúc cậu một ngày ngọt ngào như hương quế và táo nướng giữa mùa đông.',
+      charmId: 11,
+    },
+    {
+      day: 12,
+      title: 'Nửa chặng đường',
+      wish: 'Đã đi được nửa mùa Advent rồi nè! Cây thông của cậu chắc hẳn đang lung linh lắm rồi đúng không?',
+      charmId: 12,
+    },
+    {
+      day: 13,
+      title: 'May mắn gõ cửa',
+      wish: 'Chúc cậu hôm nay làm việc gì cũng thuận lợi, gặp toàn người dễ thương và chuyện vui.',
+      charmId: 13,
+    },
+    {
+      day: 14,
+      title: 'Bông tuyết đầu mùa',
+      wish: 'Mỗi bông tuyết đều là duy nhất, giống như tình bạn của tụi mình vậy. Cảm ơn cậu rất nhiều!',
+      charmId: 14,
+    },
+    {
+      day: 15,
+      title: 'Giấc ngủ ngon',
+      wish: 'Tối nay nhớ ngủ một giấc thật sâu, mơ những giấc mơ thật đẹp và ấm áp nhé.',
+      charmId: 15,
+    },
+    {
+      day: 16,
+      title: 'Niềm vui bất tận',
+      wish: 'Chúc cậu luôn giữ được sự hồn nhiên và háo hức như hồi nhỏ mỗi khi đến dịp Giáng sinh!',
+      charmId: 16,
+    },
+    {
+      day: 17,
+      title: 'Tiếng chuông ngân vang',
+      wish: 'Leng keng! Chuông Giáng sinh rung lên báo hiệu những ngày cuối năm rộn ràng đang tới gần rồi.',
+      charmId: 17,
+    },
+    {
+      day: 18,
+      title: 'Kẹo gậy ngọt lịm',
+      wish: 'Một chút ngọt ngào cho ngày giữa tuần thêm năng lượng. Cố lên nha cậu ơi!',
+      charmId: 18,
+    },
+    {
+      day: 19,
+      title: 'Chiếc tất may mắn',
+      wish: 'Mong chiếc tất Giáng sinh này sẽ đựng đầy ắp tiếng cười và hạnh phúc cho cậu.',
+      charmId: 19,
+    },
+    {
+      day: 20,
+      title: 'Sắp đến Noel rồi',
+      wish: 'Chỉ còn vài ngày nữa thôi là đến Giáng sinh rồi! Hôm nay hãy tự thưởng cho mình một món nhỏ nha.',
+      charmId: 20,
+    },
+    {
+      day: 21,
+      title: 'Hộp quà bí mật',
+      wish: 'Cảm ơn cậu vì tất cả những khoảnh khắc tuyệt vời tụi mình đã có trong năm nay.',
+      charmId: 21,
+    },
+    {
+      day: 22,
+      title: 'Ánh sáng ấm áp',
+      wish: 'Chúc ngôi nhà và trái tim của cậu luôn ngập tràn ánh sáng ấm áp và bình an.',
+      charmId: 22,
+    },
+    {
+      day: 23,
+      title: 'Đêm trước Giáng sinh',
+      wish: 'Đêm mai là Đêm Giáng sinh rồi! Chuẩn bị tinh thần đón một mùa lễ thật đáng nhớ nhé.',
+      charmId: 23,
+    },
+    {
+      day: 24,
+      title: 'Giáng sinh an lành!',
+      wish: 'Merry Christmas! Chúc cậu và gia đình một mùa Giáng sinh an lành, hạnh phúc và thật nhiều yêu thương. Thương cậu nhiều!',
+      charmId: 24,
+      imageUrl: `${import.meta.env.BASE_URL}assets/demo-photo-2.svg`,
+      imageCaption: 'Ngôi sao lớn nhất trên đỉnh cây thông Giáng sinh 🌟🎄',
+    },
+  ],
+};

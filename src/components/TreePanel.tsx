@@ -30,26 +30,31 @@ export function TreePanel({
       </div>
 
       <div className="tree-stage" ref={treeBoxRef}>
-        <img
-          src={`${import.meta.env.BASE_URL}assets/tree/christmas-tree.gif`}
-          alt="Cây thông Giáng sinh pixel có đèn lấp lánh"
-          className="tree-sprite pixel-art"
-          draggable={false}
-        />
+        <div className="tree-stage-bg">
+          <img
+            src={`${import.meta.env.BASE_URL}assets/tree/christmas-tree.gif`}
+            alt="Cây thông Giáng sinh pixel có đèn lấp lánh"
+            className="tree-sprite pixel-art"
+            draggable={false}
+          />
+        </div>
 
         {TREE_SLOTS.map((slot) => {
           const dayData = days.find((d) => d.day === slot.day);
           const isHung = hungSet.has(slot.day);
           const isJustHung = newlyHungDay === slot.day;
+          const isTopper = Boolean(slot.isTopper);
 
           if (!isHung || !dayData) {
             return (
               <span
                 key={slot.day}
-                className="tree-slot-dot"
+                className={isTopper ? 'tree-slot-topper' : 'tree-slot-dot'}
                 style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
                 aria-hidden="true"
-              />
+              >
+                {isTopper ? '★' : null}
+              </span>
             );
           }
 
@@ -57,7 +62,7 @@ export function TreePanel({
             <motion.button
               key={slot.day}
               type="button"
-              className={`tree-charm-btn ${isJustHung ? 'just-hung' : ''}`}
+              className={`tree-charm-btn ${isTopper ? 'tree-charm-topper' : ''} ${isJustHung ? 'just-hung' : ''}`}
               style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
               onClick={() => onSelectHungDay(dayData)}
               title={`Ngày ${dayData.day}: ${dayData.title}`}
@@ -66,7 +71,7 @@ export function TreePanel({
               animate={{
                 scale: 1,
                 opacity: 1,
-                rotate: [-3, 3, -3],
+                rotate: isTopper ? [-2, 2, -2] : [-3, 3, -3],
               }}
               transition={{
                 scale: { type: 'spring', stiffness: 320, damping: 16 },
@@ -76,13 +81,13 @@ export function TreePanel({
                   ease: 'easeInOut',
                 },
               }}
-              whileHover={{ scale: 1.25 }}
+              whileHover={{ scale: isTopper ? 1.18 : 1.22 }}
               whileTap={{ scale: 0.95 }}
             >
               <img
                 src={charmSrc(dayData.charmId)}
                 alt={`Charm ngày ${dayData.day}`}
-                className="tree-charm-img pixel-art"
+                className={`tree-charm-img pixel-art ${isTopper ? 'tree-charm-topper-img' : ''}`}
                 draggable={false}
               />
             </motion.button>

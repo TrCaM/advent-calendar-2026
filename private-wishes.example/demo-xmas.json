@@ -3,7 +3,7 @@
   "senderName": "Tiu",
   "greeting": "Mỗi ngày tháng 12 là một món quà nhỏ gửi riêng cho cậu. Mở từng ô, đọc lời chúc và treo charm lên cây thông cùng tớ nha!",
   "days": [
-    { "day": 1, "title": "Khởi đầu tháng 12 ấm áp", "wish": "Chúc mừng Giáng sinh ấm áp! Mong ngày đầu tiên của tháng 12 mang đến cho cậu thật nhiều niềm vui và một tách cacao nóng thật ngon.", "charmId": 1 },
+    { "day": 1, "title": "Khởi đầu tháng 12 ấm áp", "wish": "Chúc mừng Giáng sinh ấm áp! Mong ngày đầu tiên của tháng 12 mang đến cho cậu thật nhiều niềm vui và một tách cacao nóng thật ngon.", "charmId": 1, "imageUrl": "assets/demo-photo-1.svg", "imageCaption": "Tách cacao nóng giữa đêm tuyết rơi ☕❄️" },
     { "day": 2, "title": "Một chút bình yên", "wish": "Hôm nay nếu có bận rộn quá thì nhớ hít thở sâu, nghe một bản nhạc Giáng sinh và mỉm cười thật tươi nhé!", "charmId": 2 },
     { "day": 3, "title": "Ngôi sao nhỏ", "wish": "Cậu luôn là một ngôi sao nhỏ tỏa sáng theo cách rất riêng. Đừng quên tự hào về bản thân mình nha!", "charmId": 3 },
     { "day": 4, "title": "Chiếc bánh quy gừng", "wish": "Gửi cậu một chiếc bánh quy gừng ngọt ngào qua màn hình. Chúc mọi dự định của cậu trong tuần này đều trôi chảy!", "charmId": 4 },
@@ -26,6 +26,6 @@
     { "day": 21, "title": "Hộp quà bí mật", "wish": "Cảm ơn cậu vì tất cả những khoảnh khắc tuyệt vời tụi mình đã có trong năm nay.", "charmId": 21 },
     { "day": 22, "title": "Ánh sáng ấm áp", "wish": "Chúc ngôi nhà và trái tim của cậu luôn ngập tràn ánh sáng ấm áp và bình an.", "charmId": 22 },
     { "day": 23, "title": "Đêm trước Giáng sinh", "wish": "Đêm mai là Đêm Giáng sinh rồi! Chuẩn bị tinh thần đón một mùa lễ thật đáng nhớ nhé.", "charmId": 23 },
-    { "day": 24, "title": "Giáng sinh an lành!", "wish": "Merry Christmas! Chúc cậu và gia đình một mùa Giáng sinh an lành, hạnh phúc và thật nhiều yêu thương. Thương cậu nhiều!", "charmId": 24 }
+    { "day": 24, "title": "Giáng sinh an lành!", "wish": "Merry Christmas! Chúc cậu và gia đình một mùa Giáng sinh an lành, hạnh phúc và thật nhiều yêu thương. Thương cậu nhiều!", "charmId": 24, "imageUrl": "assets/demo-photo-2.svg", "imageCaption": "Ngôi sao lớn nhất trên đỉnh cây thông Giáng sinh 🌟🎄" }
   ]
 }
