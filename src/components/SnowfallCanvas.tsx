@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 interface SnowfallCanvasProps {
   enabled: boolean;
+  flurryActive?: boolean;
 }
 
 interface Flake {
@@ -13,11 +14,16 @@ interface Flake {
   alpha: number;
 }
 
-export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
+export function SnowfallCanvas({ enabled, flurryActive = false }: SnowfallCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const flurryRef = useRef(flurryActive);
+  flurryRef.current = flurryActive;
 
   useEffect(() => {
     if (!enabled) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -31,10 +37,10 @@ export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
     resize();
     window.addEventListener('resize', resize);
 
-    const flakes: Flake[] = Array.from({ length: 55 }, () => ({
+    const flakes: Flake[] = Array.from({ length: 90 }, (_, idx) => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      size: Math.random() > 0.6 ? 4 : 3,
+      size: idx > 55 ? 4 : Math.random() > 0.6 ? 4 : 3,
       speedY: 0.4 + Math.random() * 0.9,
       speedX: (Math.random() - 0.5) * 0.4,
       alpha: 0.35 + Math.random() * 0.5,
@@ -42,9 +48,15 @@ export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
 
     const tick = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const f of flakes) {
-        f.y += f.speedY;
-        f.x += f.speedX;
+      const isFlurry = flurryRef.current;
+      const limit = isFlurry ? flakes.length : 55;
+      const speedMult = isFlurry ? 2.8 : 1;
+      const swirl = isFlurry ? Math.sin(Date.now() * 0.008) * 1.4 : 0;
+
+      for (let i = 0; i < limit; i++) {
+        const f = flakes[i];
+        f.y += f.speedY * speedMult;
+        f.x += f.speedX * speedMult + swirl;
         if (f.y > canvas.height) {
           f.y = -6;
           f.x = Math.random() * canvas.width;
@@ -52,7 +64,7 @@ export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
         if (f.x > canvas.width) f.x = 0;
         if (f.x < 0) f.x = canvas.width;
 
-        ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+        ctx.fillStyle = `rgba(255, 250, 240, ${Math.min(1, f.alpha + (isFlurry ? 0.2 : 0))})`;
         // Crisp pixel square flakes
         ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
       }

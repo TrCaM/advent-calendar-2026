@@ -5,9 +5,10 @@ import { CalendarGrid } from './components/CalendarGrid';
 import { CreatorPage } from './components/CreatorPage';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { TreePanel } from './components/TreePanel';
+import { WinterBackdrop } from './components/WinterBackdrop';
 import { WishModal } from './components/WishModal';
 import { DEMO_CALENDAR } from './data/demoCalendar';
-import { charmSrc, TREE_SLOTS } from './data/treeSlots';
+import { charmSrc, getTreeOption, TREE_SLOTS } from './data/treeSlots';
 import { fetchAndDecryptCalendar, readUrlParams, type UrlParams } from './lib/decryptWish';
 import { decodeSharedCalendar, hashPayload } from './lib/shareCalendar';
 import { getSoundMuted, playSfx, setSoundMuted } from './lib/sound';
@@ -63,9 +64,37 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(() => getSoundMuted());
   const [snowEnabled, setSnowEnabled] = useState<boolean>(true);
+  const [flurryActive, setFlurryActive] = useState<boolean>(false);
 
   const treeBoxRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const flurryTimerRef = useRef<number | null>(null);
+
+  const triggerFlurry = useCallback(() => {
+    setSnowEnabled(true);
+    setFlurryActive(true);
+    if (flurryTimerRef.current) window.clearTimeout(flurryTimerRef.current);
+    flurryTimerRef.current = window.setTimeout(() => setFlurryActive(false), 3000);
+  }, []);
+
+  const triggerFinaleConfetti = useCallback(() => {
+    playSfx('hang-sparkle');
+    triggerFlurry();
+    confetti({
+      particleCount: 110,
+      spread: 95,
+      origin: { y: 0.42 },
+      colors: ['#ffd700', '#ffe58f', '#fff6cc', '#f6c453', '#ffffff'],
+    });
+    window.setTimeout(() => {
+      confetti({
+        particleCount: 65,
+        spread: 115,
+        origin: { y: 0.35 },
+        colors: ['#ffd700', '#ffe58f', '#e74c3c', '#2ecc71', '#ffffff'],
+      });
+    }, 220);
+  }, [triggerFlurry]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -205,49 +234,47 @@ export function App() {
     setActiveDay(item);
   };
 
-  const finishHang = useCallback((dayNum: number) => {
-    setHungDays((prev) => (prev.includes(dayNum) ? prev : [...prev, dayNum]));
-    setNewlyHungDay(dayNum);
-    playSfx('hang-sparkle');
-
-    if (dayNum === 24) {
-      confetti({
-        particleCount: 110,
-        spread: 95,
-        origin: { y: 0.42 },
-        colors: ['#ffd700', '#ffe58f', '#fff6cc', '#f6c453', '#ffffff'],
+  const finishHang = useCallback(
+    (dayNum: number) => {
+      setHungDays((prev) => {
+        const next = prev.includes(dayNum) ? prev : [...prev, dayNum];
+        if (next.length >= 24) {
+          triggerFinaleConfetti();
+        }
+        return next;
       });
-      window.setTimeout(() => {
+      setNewlyHungDay(dayNum);
+      playSfx('hang-sparkle');
+
+      if (dayNum === 24) {
+        triggerFinaleConfetti();
+      } else {
         confetti({
-          particleCount: 65,
-          spread: 115,
-          origin: { y: 0.35 },
-          colors: ['#ffd700', '#ffe58f', '#e74c3c', '#2ecc71', '#ffffff'],
+          particleCount: 45,
+          spread: 65,
+          origin: { y: 0.55 },
+          colors: ['#f6c453', '#ffe58f', '#e74c3c', '#2ecc71', '#ffffff'],
         });
-      }, 220);
-    } else {
-      confetti({
-        particleCount: 45,
-        spread: 65,
-        origin: { y: 0.55 },
-        colors: ['#f6c453', '#ffe58f', '#e74c3c', '#2ecc71', '#ffffff'],
-      });
-    }
+      }
 
-    window.setTimeout(() => setNewlyHungDay(null), 1300);
-  }, []);
+      window.setTimeout(() => setNewlyHungDay(null), 1300);
+    },
+    [triggerFinaleConfetti],
+  );
 
   const handleHangCharm = (dayItem: WishDay, originRect: DOMRect | null) => {
     setActiveDay(null);
 
     const slot = TREE_SLOTS.find((s) => s.day === dayItem.day);
+    const treeOption = getTreeOption(calendar?.treeId);
     const treeRect = treeBoxRef.current?.getBoundingClientRect();
 
     if (originRect && treeRect && slot) {
+      const targetY = slot.isTopper ? treeOption.topperY : slot.y;
       const startX = originRect.left + originRect.width / 2;
       const startY = originRect.top + originRect.height / 2;
       const endX = treeRect.left + (slot.x / 100) * treeRect.width;
-      const endY = treeRect.top + (slot.y / 100) * treeRect.height;
+      const endY = treeRect.top + (targetY / 100) * treeRect.height;
 
       setFlyingCharm({
         day: dayItem.day,
@@ -267,10 +294,33 @@ export function App() {
     }
   };
 
+  const handleToggleHangPhoto = (dayNum: number, hangPhoto: boolean) => {
+    setCalendar((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        days: prev.days.map((d) =>
+          d.day === dayNum ? { ...d, hangPhotoOnTree: hangPhoto } : d,
+        ),
+      };
+    });
+    setActiveDay((prev) => (prev && prev.day === dayNum ? { ...prev, hangPhotoOnTree: hangPhoto } : prev));
+  };
+
+  const christmasCountdownText = (() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const xmas = new Date(2026, 11, 25);
+    const diffDays = Math.ceil((xmas.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays <= 0) return 'Giáng Sinh vui vẻ! ✨';
+    return `Còn ${diffDays} ngày đến Giáng Sinh 🎄`;
+  })();
+
   if (creatorOpen) {
     return (
       <div className="app-shell">
-        <SnowfallCanvas enabled={snowEnabled} />
+        <WinterBackdrop />
+        <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
         <CreatorPage
           onBack={() => setCreatorOpen(false)}
           onOpenGeneratedUrl={handleOpenGeneratedUrl}
@@ -295,7 +345,8 @@ export function App() {
   if (status === 'loading') {
     return (
       <div className="app-shell center-screen">
-        <SnowfallCanvas enabled={snowEnabled} />
+        <WinterBackdrop />
+        <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
         <div className="wood-panel status-card">
           <p className="pixel-title">Đang mở hộp quà Giáng sinh...</p>
           <p className="status-sub">✨ Chờ xíu nha ✨</p>
@@ -307,7 +358,8 @@ export function App() {
   if (status === 'welcome') {
     return (
       <div className="app-shell center-screen">
-        <SnowfallCanvas enabled={snowEnabled} />
+        <WinterBackdrop />
+        <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
         <div className="wood-panel status-card welcome-card">
           <div className="status-emoji">🎄✨🎁</div>
           <h1 className="pixel-title">Lịch Giáng Sinh 24 Ngày</h1>
@@ -342,7 +394,8 @@ export function App() {
   if (status === 'error' || !calendar) {
     return (
       <div className="app-shell center-screen">
-        <SnowfallCanvas enabled={snowEnabled} />
+        <WinterBackdrop />
+        <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
         <div className="wood-panel status-card">
           <div className="status-emoji">🎄🔒</div>
           <h1 className="pixel-title">Link quà tặng không hợp lệ</h1>
@@ -366,16 +419,34 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <SnowfallCanvas enabled={snowEnabled} />
+      <WinterBackdrop />
+      <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
+
+      <div className="festive-garland" aria-hidden="true">
+        <div className="garland-pine-bar" />
+        <div className="garland-lights-row">
+          {Array.from({ length: 16 }, (_, idx) => (
+            <span
+              key={idx}
+              className={`fairy-bulb bulb-${idx % 4}`}
+              style={{ animationDelay: `${(idx * 0.2).toFixed(2)}s` }}
+            />
+          ))}
+        </div>
+      </div>
 
       <header className="top-bar">
         <div className="brand-block">
           <h1 className="main-title">
             🎄 Lịch Giáng Sinh Của {calendar.name}
           </h1>
-          {effectivePreview && (
-            <span className="preview-badge">Chế độ xem thử (mở cả 24 ngày)</span>
-          )}
+          <div className="header-badges-row">
+            <span className="countdown-badge">{christmasCountdownText}</span>
+            <span className="progress-badge">{hungDays.length} / 24 charm đã treo lên cây</span>
+            {effectivePreview && (
+              <span className="preview-badge">Chế độ xem thử (mở cả 24 ngày)</span>
+            )}
+          </div>
         </div>
 
         <div className="controls-row">
@@ -415,6 +486,8 @@ export function App() {
       <main className="main-layout">
         <TreePanel
           days={calendar.days}
+          treeId={calendar.treeId}
+          openedDays={openedDays}
           hungDays={hungDays}
           newlyHungDay={newlyHungDay}
           treeBoxRef={treeBoxRef}
@@ -422,6 +495,8 @@ export function App() {
             playSfx('chime');
             setActiveDay(day);
           }}
+          onTriggerFlurry={triggerFlurry}
+          onReplayFinale={triggerFinaleConfetti}
         />
 
         <CalendarGrid
@@ -444,6 +519,7 @@ export function App() {
           setActiveDay(null);
         }}
         onHangCharm={handleHangCharm}
+        onToggleHangPhoto={handleToggleHangPhoto}
       />
 
       <AnimatePresence>

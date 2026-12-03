@@ -5,12 +5,15 @@ export interface WishDay {
   charmId: number;
   imageUrl?: string;
   imageCaption?: string;
+  hangPhotoOnTree?: boolean;
+  audioUrl?: string;
 }
 
 export interface CalendarData {
   name: string;
   senderName: string;
   greeting: string;
+  treeId?: string;
   days: WishDay[];
 }
 

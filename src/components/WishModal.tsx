@@ -11,6 +11,7 @@ interface WishModalProps {
   isHung: boolean;
   onClose: () => void;
   onHangCharm: (day: WishDay, originRect: DOMRect | null) => void;
+  onToggleHangPhoto?: (dayNum: number, hangPhoto: boolean) => void;
 }
 
 function WaxSealSvg() {
@@ -72,6 +73,7 @@ export function WishModal({
   isHung,
   onClose,
   onHangCharm,
+  onToggleHangPhoto,
 }: WishModalProps) {
   const charmRef = useRef<HTMLImageElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -205,24 +207,36 @@ export function WishModal({
       </div>
 
       {showPhoto && currentDay.imageUrl && (
-        <figure className="modal-photo-frame postcard-polaroid">
-          <button
-            type="button"
-            className="modal-photo-btn"
-            onClick={() => setLightboxOpen(true)}
-            aria-label="Phóng to ảnh kỷ niệm"
-          >
-            <img
-              src={currentDay.imageUrl}
-              alt={currentDay.imageCaption || `Ảnh kỷ niệm ngày ${currentDay.day}`}
-              className="modal-photo-img"
-              onError={() => setImgFailed(true)}
-            />
-          </button>
-          {currentDay.imageCaption && (
-            <figcaption className="modal-photo-caption">{currentDay.imageCaption}</figcaption>
+        <>
+          <figure className="modal-photo-frame postcard-polaroid">
+            <button
+              type="button"
+              className="modal-photo-btn"
+              onClick={() => setLightboxOpen(true)}
+              aria-label="Phóng to ảnh kỷ niệm"
+            >
+              <img
+                src={currentDay.imageUrl}
+                alt={currentDay.imageCaption || `Ảnh kỷ niệm ngày ${currentDay.day}`}
+                className="modal-photo-img"
+                onError={() => setImgFailed(true)}
+              />
+            </button>
+            {currentDay.imageCaption && (
+              <figcaption className="modal-photo-caption">{currentDay.imageCaption}</figcaption>
+            )}
+          </figure>
+          {onToggleHangPhoto && (
+            <label className="postcard-hang-photo-toggle">
+              <input
+                type="checkbox"
+                checked={Boolean(currentDay.hangPhotoOnTree)}
+                onChange={(e) => onToggleHangPhoto(currentDay.day, e.target.checked)}
+              />
+              <span>Treo ảnh này lên cây thay cho charm 📸</span>
+            </label>
           )}
-        </figure>
+        </>
       )}
     </div>
   );
@@ -249,6 +263,17 @@ export function WishModal({
 
       <div className="modal-wish-box postcard-wish-box">
         <p className="modal-wish-text">{currentDay.wish}</p>
+        {currentDay.audioUrl && (
+          <div className="postcard-voice-box">
+            <span className="postcard-voice-label">🎙️ Nghe lời chúc giọng nói</span>
+            <audio
+              controls
+              preload="metadata"
+              src={currentDay.audioUrl}
+              className="postcard-voice-audio"
+            />
+          </div>
+        )}
         <p className="modal-sender">— {senderName} 💌</p>
       </div>
 

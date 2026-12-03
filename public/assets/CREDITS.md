@@ -6,7 +6,7 @@ All visual and audio assets in this project come from free indie game asset libr
    - Author: `karsiori`
    - URL: https://karsiori.itch.io/free-pixel-art-christmas-trees
    - License: CC0 (Public Domain)
-   - Used for: Animated Christmas tree (`public/assets/tree/christmas-tree.gif`, generated from `CHRISTMAS TREE LARGE - GREEN` frames).
+   - Used for: 3 selectable animated Christmas trees (`public/assets/tree/christmas-tree.gif`, `tree-teal.gif`, `tree-fantasy.gif` generated from `CHRISTMAS TREE LARGE` Green, Green Teal, and Fantasy frames).
 
 2. **Christmas Free Icons**
    - Author: `ToffeeCraft`
@@ -18,7 +18,7 @@ All visual and audio assets in this project come from free indie game asset libr
    - Author: `RonnieTheZombie`
    - URL: https://ronniethezombie.itch.io/a-very-merry-free-christmas
    - License: Free Christmas pack license (personal / game use)
-   - Used for: 8 pixel-art charms (`public/assets/charms/charm-17.png` through `charm-24.png`).
+   - Used for: 32 pixel-art charms (`public/assets/charms/charm-17.png` through `charm-48.png`) and 7 wrapped gift boxes (`public/assets/gifts/gift-01.png` through `gift-07.png`).
 
 4. **Sprout Lands - UI Pack (Basic Free)**
    - Author: `Cup Nooble`

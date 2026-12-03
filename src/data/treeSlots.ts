@@ -1,3 +1,37 @@
+export const TOTAL_CHARMS = 48;
+
+export interface TreeOption {
+  id: string;
+  label: string;
+  src: string;
+  topperY: number;
+}
+
+export const TREE_OPTIONS: TreeOption[] = [
+  {
+    id: 'classic-green',
+    label: 'Thông Xanh Cổ Điển',
+    src: `${import.meta.env.BASE_URL}assets/tree/christmas-tree.gif`,
+    topperY: 2.5,
+  },
+  {
+    id: 'frosty-teal',
+    label: 'Thông Tuyết Ngọc',
+    src: `${import.meta.env.BASE_URL}assets/tree/tree-teal.gif`,
+    topperY: 2.5,
+  },
+  {
+    id: 'fantasy-snow',
+    label: 'Thông Thần Tiên',
+    src: `${import.meta.env.BASE_URL}assets/tree/tree-fantasy.gif`,
+    topperY: 2.5,
+  },
+];
+
+export function getTreeOption(treeId?: string): TreeOption {
+  return TREE_OPTIONS.find((t) => t.id === treeId) ?? TREE_OPTIONS[0];
+}
+
 export interface TreeSlot {
   day: number;
   x: number; // percentage 0-100
@@ -30,11 +64,17 @@ export const TREE_SLOTS: TreeSlot[] = [
   { day: 21, x: 31, y: 77 },
   { day: 22, x: 50, y: 76 },
   { day: 23, x: 69, y: 77 },
-  { day: 24, x: 50, y: 8, isTopper: true },
+  { day: 24, x: 50, y: 2.5, isTopper: true },
 ];
 
 export function charmSrc(charmId: number): string {
-  const clamped = Math.max(1, Math.min(24, charmId));
+  const clamped = Math.max(1, Math.min(TOTAL_CHARMS, charmId));
   const padded = String(clamped).padStart(2, '0');
   return `${import.meta.env.BASE_URL}assets/charms/charm-${padded}.png`;
+}
+
+export function giftSrc(giftIndex: number): string {
+  const clamped = ((giftIndex - 1) % 7) + 1;
+  const padded = String(clamped).padStart(2, '0');
+  return `${import.meta.env.BASE_URL}assets/gifts/gift-${padded}.png`;
 }

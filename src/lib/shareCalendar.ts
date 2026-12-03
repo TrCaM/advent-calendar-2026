@@ -1,3 +1,4 @@
+import { TOTAL_CHARMS } from '../data/treeSlots';
 import type { CalendarData, WishDay } from '../types';
 
 function uint8ToBase64Url(bytes: Uint8Array): string {
@@ -74,11 +75,16 @@ export function validateCalendarData(raw: unknown): CalendarData {
       day: typeof d.day === 'number' ? d.day : idx + 1,
       title: typeof d.title === 'string' ? d.title : `Ngày ${idx + 1}`,
       wish: typeof d.wish === 'string' ? d.wish : '',
-      charmId: typeof d.charmId === 'number' ? Math.max(1, Math.min(24, d.charmId)) : idx + 1,
+      charmId:
+        typeof d.charmId === 'number'
+          ? Math.max(1, Math.min(TOTAL_CHARMS, d.charmId))
+          : idx + 1,
       ...(typeof d.imageUrl === 'string' && d.imageUrl.trim() ? { imageUrl: d.imageUrl.trim() } : {}),
       ...(typeof d.imageCaption === 'string' && d.imageCaption.trim()
         ? { imageCaption: d.imageCaption.trim() }
         : {}),
+      ...(d.hangPhotoOnTree === true ? { hangPhotoOnTree: true } : {}),
+      ...(typeof d.audioUrl === 'string' && d.audioUrl.trim() ? { audioUrl: d.audioUrl.trim() } : {}),
     };
   });
 
@@ -86,6 +92,7 @@ export function validateCalendarData(raw: unknown): CalendarData {
     name: obj.name,
     senderName: obj.senderName,
     greeting: obj.greeting,
+    ...(typeof obj.treeId === 'string' && obj.treeId.trim() ? { treeId: obj.treeId.trim() } : {}),
     days,
   };
 }

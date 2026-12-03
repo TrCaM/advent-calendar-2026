@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEMO_CALENDAR } from '../data/demoCalendar';
-import { charmSrc } from '../data/treeSlots';
+import { charmSrc, TOTAL_CHARMS, TREE_OPTIONS } from '../data/treeSlots';
 import { buildShareUrl, encodeSharedCalendar, validateCalendarData } from '../lib/shareCalendar';
 import type { CalendarData, WishDay } from '../types';
 
 const DRAFT_STORAGE_KEY = 'advent2026:creator-draft';
 const MAX_RECOMMENDED_URL_LEN = 12000;
+const MAX_RECORD_SECONDS = 15;
 
 function createBlankCalendar(): CalendarData {
   return {
@@ -13,6 +14,7 @@ function createBlankCalendar(): CalendarData {
     senderName: '',
     greeting:
       'Mỗi ngày tháng 12 là một món quà nhỏ gửi riêng cho cậu. Mở từng ô, đọc lời chúc và treo charm lên cây thông cùng tớ nha!',
+    treeId: 'classic-green',
     days: Array.from({ length: 24 }, (_, idx) => ({
       day: idx + 1,
       title: `Ngày ${idx + 1}`,
@@ -77,6 +79,20 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
   const [generating, setGenerating] = useState<boolean>(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [isRecording, setIsRecording] = useState<boolean>(false);
+  const [recordSecondsLeft, setRecordSecondsLeft] = useState<number>(MAX_RECORD_SECONDS);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const recordTimerRef = useRef<number | null>(null);
+  const recordChunksRef = useRef<Blob[]>([]);
+
+  const supportsMediaRecorder =
+    typeof window !== 'undefined' &&
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.mediaDevices?.getUserMedia) &&
+    typeof MediaRecorder !== 'undefined';
 
   useEffect(() => {
     try {
@@ -85,6 +101,29 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
       // Ignore storage quota errors
     }
   }, [draft]);
+
+  const stopRecordingCleanup = () => {
+    if (recordTimerRef.current) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+    mediaRecorderRef.current = null;
+    setIsRecording(false);
+    setRecordSecondsLeft(MAX_RECORD_SECONDS);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      stopRecordingCleanup();
+    };
+  }, []);
 
   const activeDayObj = draft.days.find((d) => d.day === selectedDay) ?? draft.days[0];
 
@@ -100,6 +139,7 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
       name: DEMO_CALENDAR.name,
       senderName: DEMO_CALENDAR.senderName,
       greeting: DEMO_CALENDAR.greeting,
+      treeId: DEMO_CALENDAR.treeId ?? 'classic-green',
       days: DEMO_CALENDAR.days.map((d) => ({ ...d })),
     });
     setShareUrl('');
@@ -124,6 +164,86 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
     } catch {
       showToast('Không đọc được ảnh này, thử chọn ảnh khác nhé!');
     }
+  };
+
+  const handleStartRecording = async () => {
+    if (!supportsMediaRecorder || isRecording) return;
+    const targetDay = selectedDay;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/mp4')
+          ? 'audio/mp4'
+          : '';
+
+      const recorder = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType, audioBitsPerSecond: 12000 } : { audioBitsPerSecond: 12000 },
+      );
+      mediaRecorderRef.current = recorder;
+      recordChunksRef.current = [];
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) recordChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(recordChunksRef.current, {
+          type: recorder.mimeType || 'audio/webm',
+        });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string') {
+            updateDay(targetDay, { audioUrl: reader.result });
+            showToast(`Đã lưu ghi âm cho ngày ${targetDay} 🎙️`);
+          }
+        };
+        reader.readAsDataURL(blob);
+        stopRecordingCleanup();
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setRecordSecondsLeft(MAX_RECORD_SECONDS);
+
+      let remaining = MAX_RECORD_SECONDS;
+      recordTimerRef.current = window.setInterval(() => {
+        remaining -= 1;
+        setRecordSecondsLeft(remaining);
+        if (remaining <= 0 && recorder.state !== 'inactive') {
+          recorder.stop();
+        }
+      }, 1000);
+    } catch {
+      stopRecordingCleanup();
+      showToast('Không truy cập được micro. Bạn có thể tải file âm thanh hoặc dán link nhé!');
+    }
+  };
+
+  const handleStopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
+  const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 80 * 1024) {
+      showToast('⚠️ File âm thanh > 80 KB sẽ làm link chia sẻ rất dài (nên dùng Xuất JSON).');
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        updateDay(selectedDay, { audioUrl: reader.result });
+        showToast(`Đã thêm ghi âm cho ngày ${selectedDay} 🎙️`);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleExportJson = () => {
@@ -163,6 +283,7 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
         name: draft.name.trim(),
         senderName: draft.senderName.trim(),
         greeting: draft.greeting.trim() || DEMO_CALENDAR.greeting,
+        treeId: draft.treeId ?? 'classic-green',
         days: draft.days.map((d) => ({
           day: d.day,
           title: d.title.trim() || `Ngày ${d.day}`,
@@ -170,6 +291,8 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
           charmId: d.charmId,
           ...(d.imageUrl?.trim() ? { imageUrl: d.imageUrl.trim() } : {}),
           ...(d.imageCaption?.trim() ? { imageCaption: d.imageCaption.trim() } : {}),
+          ...(d.imageUrl?.trim() && d.hangPhotoOnTree ? { hangPhotoOnTree: true } : {}),
+          ...(d.audioUrl?.trim() ? { audioUrl: d.audioUrl.trim() } : {}),
         })),
       };
       const payload = await encodeSharedCalendar(normalized);
@@ -252,6 +375,32 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
             />
           </label>
 
+          <div className="creator-label">
+            <span>Chọn cây thông Giáng sinh 🎄</span>
+            <div className="tree-picker-grid">
+              {TREE_OPTIONS.map((tree) => {
+                const selected = (draft.treeId ?? 'classic-green') === tree.id;
+                return (
+                  <button
+                    key={tree.id}
+                    type="button"
+                    className={`tree-picker-btn ${selected ? 'selected' : ''}`}
+                    onClick={() => setDraft((prev) => ({ ...prev, treeId: tree.id }))}
+                    aria-pressed={selected}
+                  >
+                    <img
+                      src={tree.src}
+                      alt={tree.label}
+                      className="tree-picker-img pixel-art"
+                      draggable={false}
+                    />
+                    <span className="tree-picker-label">{tree.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="creator-json-row">
             <button type="button" className="pixel-btn pixel-btn-small" onClick={handleExportJson}>
               ⬇️ Xuất JSON
@@ -280,6 +429,7 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
             {draft.days.map((d) => {
               const hasWish = Boolean(d.wish.trim());
               const hasPhoto = Boolean(d.imageUrl?.trim());
+              const hasAudio = Boolean(d.audioUrl?.trim());
               return (
                 <button
                   key={d.day}
@@ -293,6 +443,7 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
                 >
                   <span>{d.day}</span>
                   {hasPhoto && <span className="creator-tab-dot" title="Có ảnh">📷</span>}
+                  {hasAudio && <span className="creator-tab-dot" title="Có giọng nói">🎙️</span>}
                 </button>
               );
             })}
@@ -327,9 +478,9 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
             </label>
 
             <div className="creator-label">
-              <span>Chọn charm trang trí (đã chọn #{activeDayObj.charmId})</span>
+              <span>Chọn charm trang trí (đã chọn #{activeDayObj.charmId} / {TOTAL_CHARMS})</span>
               <div className="charm-picker-grid">
-                {Array.from({ length: 24 }, (_, idx) => idx + 1).map((id) => (
+                {Array.from({ length: TOTAL_CHARMS }, (_, idx) => idx + 1).map((id) => (
                   <button
                     key={id}
                     type="button"
@@ -383,21 +534,106 @@ export function CreatorPage({ onBack, onOpenGeneratedUrl, showToast }: CreatorPa
               />
 
               {activeDayObj.imageUrl && (
-                <div className="creator-photo-preview-row">
-                  <img
-                    src={activeDayObj.imageUrl}
-                    alt="Xem trước"
-                    className="creator-photo-thumb"
-                  />
-                  <input
-                    type="text"
-                    className="creator-input"
-                    placeholder="Chú thích ảnh (tuỳ chọn)"
-                    value={activeDayObj.imageCaption ?? ''}
-                    onChange={(e) => updateDay(selectedDay, { imageCaption: e.target.value })}
-                  />
+                <>
+                  <div className="creator-photo-preview-row">
+                    <img
+                      src={activeDayObj.imageUrl}
+                      alt="Xem trước"
+                      className="creator-photo-thumb"
+                    />
+                    <input
+                      type="text"
+                      className="creator-input"
+                      placeholder="Chú thích ảnh (tuỳ chọn)"
+                      value={activeDayObj.imageCaption ?? ''}
+                      onChange={(e) => updateDay(selectedDay, { imageCaption: e.target.value })}
+                    />
+                  </div>
+                  <label className="creator-checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(activeDayObj.hangPhotoOnTree)}
+                      onChange={(e) =>
+                        updateDay(selectedDay, { hangPhotoOnTree: e.target.checked })
+                      }
+                    />
+                    <span>Treo ảnh này lên cây thay cho charm 📸</span>
+                  </label>
+                </>
+              )}
+            </div>
+
+            <div className="creator-photo-section creator-voice-section">
+              <div className="creator-photo-header">
+                <span>Lời chúc bằng giọng nói 🎙️ (tuỳ chọn)</span>
+                <div className="creator-photo-btns">
+                  {supportsMediaRecorder ? (
+                    isRecording ? (
+                      <button
+                        type="button"
+                        className="pixel-btn pixel-btn-small pixel-btn-recording"
+                        onClick={handleStopRecording}
+                      >
+                        ⏹️ Dừng ({recordSecondsLeft}s)
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pixel-btn pixel-btn-small"
+                        onClick={handleStartRecording}
+                      >
+                        🎙️ Ghi âm (tối đa 15s)
+                      </button>
+                    )
+                  ) : (
+                    <span className="creator-voice-unsupported">
+                      Trình duyệt không hỗ trợ ghi âm trực tiếp
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="pixel-btn pixel-btn-small"
+                    onClick={() => audioInputRef.current?.click()}
+                  >
+                    🎵 Tải file âm thanh
+                  </button>
+                  {activeDayObj.audioUrl && (
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn-small"
+                      onClick={() => updateDay(selectedDay, { audioUrl: '' })}
+                    >
+                      Xoá ghi âm
+                    </button>
+                  )}
+                </div>
+                <input
+                  ref={audioInputRef}
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.ogg,.webm,.wav"
+                  className="sr-only"
+                  onChange={handleAudioUpload}
+                />
+              </div>
+
+              <input
+                type="url"
+                className="creator-input"
+                placeholder="Hoặc dán link âm thanh trực tiếp (https://...)"
+                value={activeDayObj.audioUrl ?? ''}
+                onChange={(e) => updateDay(selectedDay, { audioUrl: e.target.value })}
+              />
+
+              {activeDayObj.audioUrl && (
+                <div className="creator-voice-preview">
+                  <audio controls preload="metadata" src={activeDayObj.audioUrl} />
                 </div>
               )}
+
+              <p className="creator-voice-note">
+                Ghi âm ngắn gọn vừa đủ cho link <code>#c=...</code>; nếu có nhiều ghi âm/ảnh nặng, hãy dùng{' '}
+                <strong>Xuất JSON</strong> hoặc file mã hoá trên GitHub Pages.
+              </p>
             </div>
           </div>
         </section>
