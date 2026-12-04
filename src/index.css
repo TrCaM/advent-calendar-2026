@@ -17,6 +17,7 @@
 }
 
 body {
+  position: relative;
   margin: 0;
   min-height: 100vh;
   font-family: 'Nunito', sans-serif;
@@ -1305,11 +1306,6 @@ body {
 
 
 /* === v4: Winter Backdrop, Festive Garland, Cottage Calendar, Polaroid Tree Ornaments, Voice & Cozy Scene === */
-
-.app-shell {
-  position: relative;
-  overflow-x: hidden;
-}
 
 .winter-backdrop {
   position: fixed;

@@ -318,109 +318,118 @@ export function App() {
 
   if (creatorOpen) {
     return (
-      <div className="app-shell">
+      <>
         <WinterBackdrop />
         <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
-        <CreatorPage
-          onBack={() => setCreatorOpen(false)}
-          onOpenGeneratedUrl={handleOpenGeneratedUrl}
-          showToast={showToast}
-        />
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              className="toast-pill"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 12 }}
-            >
-              {toast}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+        <div className="app-shell">
+          <CreatorPage
+            onBack={() => setCreatorOpen(false)}
+            onOpenGeneratedUrl={handleOpenGeneratedUrl}
+            showToast={showToast}
+          />
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                className="toast-pill"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+              >
+                {toast}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </>
     );
   }
 
   if (status === 'loading') {
     return (
-      <div className="app-shell center-screen">
+      <>
         <WinterBackdrop />
         <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
-        <div className="wood-panel status-card">
-          <p className="pixel-title">Đang mở hộp quà Giáng sinh...</p>
-          <p className="status-sub">✨ Chờ xíu nha ✨</p>
+        <div className="app-shell center-screen">
+          <div className="wood-panel status-card">
+            <p className="pixel-title">Đang mở hộp quà Giáng sinh...</p>
+            <p className="status-sub">✨ Chờ xíu nha ✨</p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (status === 'welcome') {
     return (
-      <div className="app-shell center-screen">
+      <>
         <WinterBackdrop />
         <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
-        <div className="wood-panel status-card welcome-card">
-          <div className="status-emoji">🎄✨🎁</div>
-          <h1 className="pixel-title">Lịch Giáng Sinh 24 Ngày</h1>
-          <p className="status-sub">
-            Tạo một chiếc lịch Giáng sinh dễ thương với 24 lời chúc, ảnh kỷ niệm và charm treo cây
-            thông để gửi tặng bạn bè — hoàn toàn miễn phí, không cần đăng nhập!
-          </p>
-          <div className="welcome-actions">
-            <button
-              type="button"
-              className="pixel-btn pixel-btn-primary"
-              onClick={() => {
-                playSfx('click');
-                setCreatorOpen(true);
-              }}
-            >
-              ✨ Tự tạo lịch của bạn
-            </button>
-            <button
-              type="button"
-              className="pixel-btn pixel-btn-done"
-              onClick={handleOpenBuiltInDemo}
-            >
-              🎄 Xem thử lịch mẫu
-            </button>
+        <div className="app-shell center-screen">
+          <div className="wood-panel status-card welcome-card">
+            <div className="status-emoji">🎄✨🎁</div>
+            <h1 className="pixel-title">Lịch Giáng Sinh 24 Ngày</h1>
+            <p className="status-sub">
+              Tạo một chiếc lịch Giáng sinh dễ thương với 24 lời chúc, ảnh kỷ niệm và charm treo cây
+              thông để gửi tặng bạn bè — hoàn toàn miễn phí, không cần đăng nhập!
+            </p>
+            <div className="welcome-actions">
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-primary"
+                onClick={() => {
+                  playSfx('click');
+                  setCreatorOpen(true);
+                }}
+              >
+                ✨ Tự tạo lịch của bạn
+              </button>
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-done"
+                onClick={handleOpenBuiltInDemo}
+              >
+                🎄 Xem thử lịch mẫu
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (status === 'error' || !calendar) {
     return (
-      <div className="app-shell center-screen">
+      <>
         <WinterBackdrop />
         <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
-        <div className="wood-panel status-card">
-          <div className="status-emoji">🎄🔒</div>
-          <h1 className="pixel-title">Link quà tặng không hợp lệ</h1>
-          <p className="status-sub">
-            Ôi, link này bị thiếu hoặc sai khóa mở quà rồi. Hãy nhắn{' '}
-            <strong>người gửi</strong> gửi lại link đầy đủ cho cậu nhé!
-          </p>
-          <div className="welcome-actions">
-            <button
-              type="button"
-              className="pixel-btn pixel-btn-primary"
-              onClick={() => setCreatorOpen(true)}
-            >
-              ✨ Tự tạo lịch mới
-            </button>
+        <div className="app-shell center-screen">
+          <div className="wood-panel status-card">
+            <div className="status-emoji">🎄🔒</div>
+            <h1 className="pixel-title">Link quà tặng không hợp lệ</h1>
+            <p className="status-sub">
+              Ôi, link này bị thiếu hoặc sai khóa mở quà rồi. Hãy nhắn{' '}
+              <strong>người gửi</strong> gửi lại link đầy đủ cho cậu nhé!
+            </p>
+            <div className="welcome-actions">
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-primary"
+                onClick={() => setCreatorOpen(true)}
+              >
+                ✨ Tự tạo lịch mới
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="app-shell">
+    <>
       <WinterBackdrop />
       <SnowfallCanvas enabled={snowEnabled} flurryActive={flurryActive} />
+      <div className="app-shell">
 
       <div className="festive-garland" aria-hidden="true">
         <div className="garland-pine-bar" />
@@ -566,7 +575,8 @@ export function App() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+      </div>
+    </>
   );
 }
 
